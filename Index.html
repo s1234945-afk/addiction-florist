@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7B8654"><title>嗜花所｜花藝工作室管理</title>
+<style>
+:root{--green:#7B8654;--green2:#EEF0E6;--cream:#FAF7F0;--paper:#FFFEFA;--ink:#41443B;--muted:#85877D;--line:#E8E5DC;--rose:#F09292;--rose-soft:#FBEAEA;--brick:#A95757;--gold:#D8C49A;--shadow:0 8px 26px #554b3510}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+header{background:var(--green);color:white;padding:20px max(18px,calc((100vw - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-family:Georgia,serif;font-size:25px;letter-spacing:2px}.sub{font-size:10px;letter-spacing:2px;opacity:.8;margin-top:4px}
+.wrap{max-width:1120px;margin:auto;padding:20px 16px 50px}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:22px;margin:0 0 5px;font-weight:650}p{line-height:1.6}.muted{color:var(--muted);font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:0;border-radius:12px;padding:11px 15px;background:var(--rose);color:#fff;font-weight:600}.btn.secondary{background:white;color:var(--green);border:1px solid var(--line)}.btn.light{background:var(--green2);color:var(--green)}.btn.danger{background:var(--rose-soft);color:var(--brick)}
+.nav{display:flex;gap:8px;overflow:auto;padding:4px 0 14px;margin-bottom:12px}.tab{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 15px;color:var(--muted)}.tab.active{background:var(--rose);color:white;border-color:var(--rose)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}.stat,.panel,.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}.stat{padding:15px}.stat strong{display:block;font-size:24px;color:var(--green);margin-top:6px}
+.toolbar{display:flex;gap:10px;margin:12px 0 18px;flex-wrap:wrap}.toolbar input{flex:1;min-width:180px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #dce2da;border-radius:10px;background:white;color:var(--ink);outline-color:var(--rose)}textarea{min-height:76px;resize:vertical}label{display:block;font-size:13px;color:#657168;margin:0 0 6px}.field{margin-bottom:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.card{padding:16px;min-width:0}.card h3{font-size:17px;margin:0 0 8px}.meta{font-size:13px;color:var(--muted);line-height:1.65;overflow-wrap:anywhere}.cardfoot{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}.pill{display:inline-block;background:var(--green2);color:var(--green);border-radius:99px;padding:4px 9px;font-size:11px;margin:0 4px 5px 0}
+.empty{padding:36px 18px;text-align:center;background:#fff;border:1px dashed #cbd5ca;border-radius:16px;color:var(--muted)}
+.hidden{display:none!important}.notice{background:#f6efe2;border:1px solid #eadcc1;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.6;margin-bottom:14px}.status{font-size:12px;color:#dce9df}.modal{position:fixed;inset:0;background:#1e2a2288;display:flex;align-items:flex-end;justify-content:center;padding:12px;z-index:10}.dialog{background:var(--paper);width:min(620px,100%);max-height:92vh;overflow:auto;border-radius:20px;padding:20px;box-shadow:0 20px 60px #0003}.dialoghead{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.dialoghead h2{font-size:19px;margin:0}.x{border:0;background:var(--green2);border-radius:50%;width:34px;height:34px;color:var(--green);font-size:20px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.wide{grid-column:1/-1}.login{max-width:440px;margin:55px auto;background:var(--paper);padding:24px;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+footer{text-align:center;color:#9aa39b;font-size:11px;margin-top:28px}
+@media(max-width:650px){header{padding:17px 16px}.brand{font-size:22px}.wrap{padding:16px 12px 38px}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:20px}.grid{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.wide{grid-column:auto}.modal{padding:0}.dialog{border-radius:20px 20px 0 0;max-height:94vh;padding:18px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header><div><div class="brand">嗜花所</div><div class="sub">ADDICTION FLORIST · STUDIO NOTES</div></div><div class="status" id="syncStatus">尚未連線</div></header>
+<main class="wrap">
+<section id="setupNotice" class="notice hidden">尚未設定雲端資料庫。請點選「設定雲端連線」，貼上 Project URL 與 Publishable key。設定完成後，手機與電腦使用同一帳號即可同步。</section>
+<section id="loginPanel" class="login">
+<h1>歡迎回到工作室 ♡</h1><p class="muted">登入後即可在手機與電腦查看同一份作品資料。</p>
+<div class="field"><label>電子郵件</label><input id="email" type="email" placeholder="your@email.com" autocomplete="email"></div>
+<div class="field"><label>密碼</label><input id="password" type="password" placeholder="至少 8 碼" autocomplete="current-password"></div>
+<div class="actions"><button class="btn" id="signIn">登入</button><button class="btn secondary" id="signUp">建立帳號</button><button class="btn secondary" id="configBtn">設定雲端連線</button></div><p class="muted" id="authMsg"></p>
+</section>
+<section id="app" class="hidden">
+<div class="topline"><div><h1 id="sectionTitle">作品管理</h1><div class="muted" id="sectionDesc">每件作品都有自己的材料配方與補貨線索。</div></div><div class="actions"><button class="btn secondary" id="exportBtn">匯出備份</button><button class="btn secondary" id="logout">登出</button></div></div>
+<div class="stats" id="stats"></div>
+<nav class="nav" id="nav">
+<button class="tab active" data-type="works">作品檔案</button><button class="tab" data-type="recipes">作品配方</button><button class="tab" data-type="materials">材料資料庫</button><button class="tab" data-type="vendors">廠商資料庫</button><button class="tab" data-type="purchases">補貨紀錄</button><button class="tab" data-type="time">工時紀錄</button>
+</nav>
+<div class="toolbar"><input id="search" placeholder="搜尋作品、色號、廠商或材料…"><button class="btn" id="addBtn">＋ 新增資料</button></div>
+<div id="timeTools" class="toolbar hidden"><select id="timeKind" style="max-width:220px"><option value="production">正式作品工時</option><option value="development">新品研發工時</option></select><button class="btn" id="addTimeBtn">＋ 新增工時</button></div><div id="list" class="grid"></div>
+</section>
+<footer>願每個收禮人，心中都有盛開的花 ·͜· ♡</footer>
+</main>
+<div id="configModal" class="modal hidden"><div class="dialog"><div class="dialoghead"><h2>雲端連線設定</h2><button class="x" id="closeConfig">×</button></div><p class="muted">請填入 Supabase Project URL 與 Publishable key（sb_publishable_ 開頭）。設定只儲存在目前這台裝置的瀏覽器。請勿使用 Secret／service_role key。</p><div class="field"><label>Project URL</label><input id="cfgUrl" type="url" placeholder="https://xxxx.supabase.co"></div><div class="field"><label>Publishable key</label><textarea id="cfgKey" placeholder="sb_publishable_..."></textarea></div><div class="actions" style="justify-content:flex-end"><button class="btn secondary" id="cancelConfig">取消</button><button class="btn" id="saveConfig">儲存並連線</button></div></div></div>
+<div id="modal" class="modal hidden"><div class="dialog"><div class="dialoghead"><h2 id="modalTitle">新增資料</h2><button class="x" id="closeModal">×</button></div><form id="recordForm"><div class="formgrid" id="formFields"></div><div class="actions" style="justify-content:flex-end;margin-top:16px"><button type="button" class="btn secondary" id="cancel">取消</button><button class="btn" type="submit">儲存資料</button></div></form></div></div>
+<script>
+let SUPABASE_URL = localStorage.getItem("af_supabase_url") || "";
+let SUPABASE_ANON_KEY = localStorage.getItem("af_supabase_key") || "";
+const configured = SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.startsWith("sb_publishable_");
+let db=null, user=null, currentType="works", records=[], editing=null, timeLogs=[], editingTime=null;
+const $=id=>document.getElementById(id);
+const configType={
+works:{title:"作品檔案",desc:"每件作品建立一份專屬檔案。",fields:[
+["code","作品編號","text",false,"選填，例如 AF-001"],["name","作品名稱","text",true,"例如 松林與星光"],["series","系列／款式","text",false],["kind","作品類型","text",false,"花圈／盆花／花束"],["size","尺寸","text",false],["date","製作日期","date",false],["photo","作品照片／雲端連結","url",false],["price","售價（NT$）","number",false],["labor","工時（小時）","number",false],["laborCost","工資估算（NT$）","number",false],["extraCost","其他成本（NT$）","number",false],["notes","設計概念／備註","textarea",false]]},
+recipes:{title:"作品配方",desc:"每件作品使用的花材與耗材，各自記一列。",fields:[
+["workCode","所屬作品編號","text",false,"選填，例如 AF-001"],["category","品項類別","select",true,["花材","耗材","包材"]],["materialCode","材料編號","text",false,"選填，例如 FL-001"],["materialName","材料名稱","text",true],["brand","品牌／系列","text",false],["color","色號／色名","text",false],["spec","規格／計價單位","text",false,"每朵／每束／每公尺"],["qty","使用數量","number",true],["unitCost","單位成本（NT$）","number",false],["supplier","供應商名稱","text",false],["productUrl","商品／訂購連結","url",false],["photoUrl","實拍照／色卡連結","url",false],["position","使用位置／備註","textarea",false]]},
+materials:{title:"材料資料庫",desc:"同款不同色號、尺寸或來源，建議分開建檔。",fields:[
+["code","材料編號","text",false,"選填，例如 FL-001／SU-001"],["name","材料名稱","text",true],["category","材料類別","select",true,["永生花","乾燥花","鮮花","葉材","果實／配件","緞帶","包裝","工具","其他"]],["brand","品牌／系列","text",false],["color","色號／色名","text",false],["spec","規格／計價單位","text",false],["supplier","供應商名稱","text",false],["price","購入價格（NT$）","number",false],["packQty","包裝數量","number",false],["unitCost","單位成本（NT$）","number",false],["productUrl","商品／賣場連結","url",false],["photoUrl","實拍照／色卡連結","url",false],["batch","批次差異／備註","textarea",false]]},
+vendors:{title:"廠商資料庫",desc:"集中保存常用店家與購買入口。",fields:[
+["code","供應商編號","text",true,"例如 V-001"],["name","廠商名稱","text",true],["contact","聯絡方式／窗口","text",false],["items","主要販售品項","text",false],["url","官方網站／賣場連結","url",false],["social","LINE／社群連結","url",false],["shipping","付款／配送備註","textarea",false],["notes","其他備註","textarea",false]]},
+purchases:{title:"補貨紀錄",desc:"每次採購記一筆，日後可查回價格與訂單來源。",fields:[
+["date","採購日期","date",true],["materialCode","材料編號","text",false],["name","品項名稱","text",true],["color","色號／規格","text",false],["vendorCode","供應商編號","text",false],["vendor","廠商名稱","text",false],["qty","購入數量","number",false],["unit","單位","text",false],["unitPrice","單價（NT$）","number",false],["orderUrl","訂單／賣場連結","url",false],["notes","備註","textarea",false]]}
+};
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function money(n){return "NT$ "+(Number(n)||0).toLocaleString("zh-TW",{maximumFractionDigits:2});}
+function valField(f,v=""){let [key,label,type,required,extra]=f;let req=required?"required":"";if(type==="select")return `<div class="field"><label>${label}${required?" *":""}</label><select name="${key}" ${req}><option value="">請選擇</option>${extra.map(x=>`<option ${v===x?"selected":""}>${x}</option>`).join("")}</select></div>`;
+if(type==="textarea")return `<div class="field wide"><label>${label}</label><textarea name="${key}">${esc(v)}</textarea></div>`;
+return `<div class="field ${["notes","photo","photoUrl","productUrl","url","social","orderUrl","position","shipping"].includes(key)?"wide":""}"><label>${label}${required?" *":""}</label><input name="${key}" type="${type}" ${req} ${type==="number"?'step="0.01" min="0"':""} value="${esc(v)}" placeholder="${esc(extra||"")}" /></div>`;}
+function openForm(rec=null){editing=rec;const cfg=configType[currentType];$("modalTitle").textContent=(rec?"編輯":"新增")+cfg.title;let html=cfg.fields.map(f=>valField(f,rec?.data?.[f[0]]??"")).join("");if(currentType==="works")html+=`<div class="field wide"><label>上傳作品照片（手機可拍照或選相簿；電腦可選擇檔案）</label><input id="workPhotoFile" type="file" accept="image/*" capture="environment"><small class="muted">上傳後會同步到雲端。若已有照片，可直接保留原照片不重新上傳。</small></div>`;$("formFields").innerHTML=html;$("modal").classList.remove("hidden");}
+function closeForm(){$("modal").classList.add("hidden");editing=null;}
+async function load(){let {data,error}=await db.from("studio_records").select("*").order("updated_at",{ascending:false});if(error){alert("讀取資料失敗："+error.message);return;}records=data||[];render();if(currentType==="time")await loadTime();}
+function byType(t){return records.filter(r=>r.type===t);}
+function getRecipesForWork(w){const items=Array.isArray(w.recipeItems)?w.recipeItems:[];if(items.length)return items.map(x=>{const r=records.find(z=>z.id===x.recipeId&&z.type==="recipes");return r?{...r,_workQty:Number(x.qty)||0}:null;}).filter(Boolean);return byType("recipes").filter(r=>r.data.workCode&&r.data.workCode===w.code).map(r=>({...r,_workQty:Number(r.data.qty)||0}));}
+function totalForWork(w){return getRecipesForWork(w).reduce((s,r)=>s+(Number(r._workQty)||0)*(Number(r.data.unitCost)||0),0)+(Number(w.extraCost)||0)+(Number(w.laborCost)||0);}
+async function render(){if(currentType==="time"){renderTime();return;}$("timeTools").classList.add("hidden");const cfg=configType[currentType];$("sectionTitle").textContent=cfg.title;$("sectionDesc").textContent=cfg.desc;
+$("nav").querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.type===currentType));
+const works=byType("works"), mats=byType("materials"), vendors=byType("vendors"), recs=byType("recipes");
+$("stats").innerHTML=`<div class="stat"><span class="muted">作品數量</span><strong>${works.length}</strong></div><div class="stat"><span class="muted">材料品項</span><strong>${mats.length}</strong></div><div class="stat"><span class="muted">配方明細</span><strong>${recs.length}</strong></div>`;
+const q=$("search").value.trim().toLowerCase();let arr=byType(currentType).filter(r=>JSON.stringify(r.data).toLowerCase().includes(q));
+if(!arr.length){$("list").innerHTML=`<div class="empty" style="grid-column:1/-1"><div style="font-size:28px;margin-bottom:8px">❀</div>這裡還沒有資料<br><small>按「新增資料」建立第一筆紀錄吧 ♡</small></div>`;return;}
+const cards=await Promise.all(arr.map(async r=>{let html=card(r);if(r.type==="works"&&r.data.photoPath){const {data,error}=await db.storage.from("studio-photos").createSignedUrl(r.data.photoPath,3600);if(!error&&data?.signedUrl)html=html.replace('</h3>',`</h3><img src="${esc(data.signedUrl)}" alt="作品照片" style="width:100%;max-height:260px;object-fit:contain;border-radius:12px;margin:8px 0;background:#f5f1e9">`);}return html;}));$("list").innerHTML=cards.join("");
+}
+
+const productionStages={prep:"備花",making:"製作",finishing:"上包裝",shipping:"出貨包裝",other:"其他"};
+const developmentStages={concept:"構思與設計",material_selection:"花材挑選與配色",prototype:"打樣",revision:"修改與調整",photography:"拍攝與整理",other:"其他"};
+async function loadTime(){const [a,b]=await Promise.all([db.from("studio_work_time_logs").select("*").order("work_date",{ascending:false}),db.from("studio_development_time_logs").select("*").order("work_date",{ascending:false})]);if(a.error||b.error){alert("讀取工時失敗："+(a.error||b.error).message);return;}timeLogs=[...(a.data||[]).map(x=>({...x,_kind:"production"})),...(b.data||[]).map(x=>({...x,_kind:"development"}))];renderTime();}
+function renderTime(){$("sectionTitle").textContent="工時紀錄";$("sectionDesc").textContent="正式製作與新品研發分開記錄，可跨日期新增多筆時段。";$("nav").querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.type==="time"));$("timeTools").classList.remove("hidden");const kind=$("timeKind").value,rows=timeLogs.filter(x=>x._kind===kind),stages=kind==="production"?productionStages:developmentStages,total=rows.reduce((a,x)=>a+(Number(x.duration_minutes)||0),0);$("stats").innerHTML=`<div class="stat"><span class="muted">累計時數</span><strong>${(total/60).toFixed(1)} 小時</strong></div><div class="stat"><span class="muted">紀錄筆數</span><strong>${rows.length}</strong></div><div class="stat"><span class="muted">涵蓋階段</span><strong>${new Set(rows.map(x=>x.stage)).size}</strong></div>`;const q=$("search").value.trim().toLowerCase(),filtered=rows.filter(x=>[x.project_name,x.notes,x.work_date,stages[x.stage]].join(" ").toLowerCase().includes(q));$("list").innerHTML=filtered.length?filtered.map(x=>`<article class="card"><span class="pill">${esc(stages[x.stage]||x.stage)}</span><h3>${esc(kind==="production"?(records.find(r=>r.id===x.work_id)?.data?.name||"作品工時"):(x.project_name||"未命名研發專案"))}</h3><div class="meta">${esc(x.work_date)}　・　${Number(x.duration_minutes)||0} 分鐘<br>${esc(x.notes||"無備註")}</div><div class="cardfoot"><button class="btn light" onclick="editTime('${x.id}')">編輯</button><button class="btn danger" onclick="deleteTime('${x.id}','${kind}')">刪除</button></div></article>`).join(""):`<div class="empty" style="grid-column:1/-1">❀<br>目前沒有工時紀錄<br><small>按「新增工時」開始記錄吧 ♡</small></div>`;}
+function openTimeForm(row=null){editingTime=row;const kind=$("timeKind").value,stages=kind==="production"?productionStages:developmentStages,works=records.filter(r=>r.type==="works");$("modalTitle").textContent=(row?"編輯":"新增")+(kind==="production"?"正式作品工時":"新品研發工時");let html=`<div class="field"><label>日期 *</label><input name="work_date" type="date" required value="${esc(row?.work_date||new Date().toISOString().slice(0,10))}"></div><div class="field"><label>階段 *</label><select name="stage" required>${Object.entries(stages).map(([k,v])=>`<option value="${k}" ${row?.stage===k?"selected":""}>${v}</option>`).join("")}</select></div>`;if(kind==="production")html+=`<div class="field wide"><label>所屬作品 *</label><select name="work_id" required><option value="">請選擇作品</option>${works.map(w=>`<option value="${w.id}" ${row?.work_id===w.id?"selected":""}>${esc(w.data.code||"")} ${esc(w.data.name||"")}</option>`).join("")}</select></div>`;else html+=`<div class="field wide"><label>研發專案名稱 *</label><input name="project_name" required value="${esc(row?.project_name||"")}" placeholder="例如：冬季新花圈打樣"></div>`;html+=`<div class="field"><label>花費時間（分鐘）*</label><input name="duration_minutes" type="number" min="0" step="1" required value="${esc(row?.duration_minutes??"")}"></div><div class="field wide"><label>備註</label><textarea name="notes">${esc(row?.notes||"")}</textarea></div>`;$("formFields").innerHTML=html;$("modal").classList.remove("hidden");}
+window.editTime=id=>{const row=timeLogs.find(x=>x.id===id);if(row){$("timeKind").value=row._kind;openTimeForm(row);}};
+window.deleteTime=async(id,kind)=>{if(!confirm("確定刪除這筆工時紀錄嗎？"))return;const table=kind==="production"?"studio_work_time_logs":"studio_development_time_logs",{error}=await db.from(table).delete().eq("id",id);if(error)alert(error.message);else await loadTime();};
+async function saveTime(e){e.preventDefault();const kind=$("timeKind").value,fd=Object.fromEntries(new FormData(e.target).entries());fd.duration_minutes=Number(fd.duration_minutes);fd.user_id=user.id;const table=kind==="production"?"studio_work_time_logs":"studio_development_time_logs",payload=kind==="production"?fd:{...fd,work_id:null};const q=editingTime?db.from(table).update(payload).eq("id",editingTime.id):db.from(table).insert(payload),{error}=await q;if(error){alert("工時儲存失敗："+error.message);return;}closeForm();editingTime=null;await loadTime();}
+
+function card(r){let d=r.data, title=d.name||d.materialName||d.code||"未命名資料", subtitle="";
+if(currentType==="works"){let cost=totalForWork(d);subtitle=`${d.series||"未分類"}・${d.size||"未填尺寸"}<br>配方 ${getRecipesForWork(d).length} 項　｜　估算成本 ${money(cost)}${d.price?`　｜　售價 ${money(d.price)}`:""}`;}
+if(currentType==="recipes")subtitle=`${d.workCode||""}　・　${d.category||""}<br>${d.color||"未記色號"}　・　${d.qty||0} ${d.spec||""}　・　${money((Number(d.qty)||0)*(Number(d.unitCost)||0))}`;
+if(currentType==="materials")subtitle=`${d.category||""}　・　${d.brand||""}<br>色號：${d.color||"未填"}　・　單位成本：${money(d.unitCost)}`;
+if(currentType==="vendors")subtitle=`${d.code||""}<br>${d.items||"未填主要品項"}<br>${d.contact||""}`;
+if(currentType==="purchases")subtitle=`${d.date||""}　・　${d.vendor||""}<br>${d.color||""}　・　數量 ${d.qty||""} ${d.unit||""}　・　單價 ${money(d.unitPrice)}`;
+let links=["photo","photoUrl","productUrl","url","social","orderUrl"].filter(k=>d[k]).map(k=>`<a href="${esc(d[k])}" target="_blank" rel="noopener" style="color:var(--rose)">開啟${({photo:"作品照片",photoUrl:"實拍／色卡",productUrl:"商品頁",url:"網站／賣場",social:"社群",orderUrl:"訂單"}[k])}</a>`).join("　·　");
+let tag=currentType==="works"?`<span class="pill">${d.code||"作品"}</span>`:currentType==="materials"?`<span class="pill">${d.code||"材料"}</span>`:currentType==="vendors"?`<span class="pill">${d.code||"廠商"}</span>`:"";
+return `<article class="card"><div>${tag}</div><h3>${esc(title)}</h3><div class="meta">${subtitle}</div>${d.notes?`<p class="meta">${esc(d.notes)}</p>`:""}${links?`<div class="meta" style="margin-top:8px">${links}</div>`:""}<div class="cardfoot"><button class="btn light" onclick="editRecord('${r.id}')">編輯</button>${currentType==="works"?`<button class="btn secondary" onclick="manageRecipes('${r.id}')">管理／套用配方</button>`:""}<button class="btn danger" onclick="deleteRecord('${r.id}')">刪除</button></div></article>`;}
+window.editRecord=id=>{let r=records.find(x=>x.id===id);if(r)openForm(r);};
+window.manageRecipes=async id=>{const w=records.find(x=>x.id===id);if(!w)return;const all=byType("recipes");if(!all.length){alert("請先到「作品配方」建立可重複使用的配方，再回來套用。");currentType="recipes";render();return;}const current=getRecipesForWork(w);const promptText="輸入要套用的配方編號（以逗號分隔，可多選）。\n\n"+all.map((r,i)=>`${i+1}. ${r.data.materialName||r.data.name||"未命名配方"}｜${r.data.color||""}｜單位成本 ${money(r.data.unitCost)}`).join("\n")+"\n\n目前已套用："+current.map(r=>r.data.materialName||r.data.name||"配方").join("、");const answer=prompt(promptText,current.map(r=>all.findIndex(x=>x.id===r.id)+1).join(","));if(answer===null)return;const indexes=answer.split(",").map(x=>Number(x.trim())-1).filter(x=>Number.isInteger(x)&&x>=0&&x<all.length);const unique=[...new Set(indexes)];const chosen=unique.map(i=>all[i]);const items=[];for(const r of chosen){const old=current.find(x=>x.id===r.id);const qty=prompt(`「${r.data.materialName||r.data.name||"配方"}」在這件作品的使用數量：`,String(old?old._workQty:(Number(r.data.qty)||1)));if(qty===null)return;items.push({recipeId:r.id,qty:Number(qty)||0});}const data={...w.data,recipeItems:items};const {error}=await db.from("studio_records").update({data,updated_at:new Date().toISOString()}).eq("id",w.id);if(error)alert("配方套用失敗："+error.message);else await load();};
+window.newRecipe=code=>{currentType="recipes";render();openForm({data:{workCode:code,category:"花材"}});};
+async function saveRecord(e){if(currentType==="time")return saveTime(e);e.preventDefault();let data=Object.fromEntries(new FormData(e.target).entries());for(let f of configType[currentType].fields)if(f[2]==="number"&&data[f[0]]!=="")data[f[0]]=Number(data[f[0]]);
+if(currentType==="works"){const file=$("workPhotoFile")?.files?.[0];if(file){if(!file.type.startsWith("image/")){alert("請選擇圖片檔案。");return;}const ext=(file.name.split(".").pop()||"jpg").replace(/[^a-zA-Z0-9]/g,"").toLowerCase();const path=`${user.id}/${crypto.randomUUID()}.${ext}`;const {error:upErr}=await db.storage.from("studio-photos").upload(path,file,{upsert:false,contentType:file.type});if(upErr){alert("照片上傳失敗："+upErr.message+"\n請確認已建立 studio-photos bucket 並執行 Storage 權限 SQL。");return;}data.photoPath=path;data.photoName=file.name;}}
+if(editing&&currentType==="works"){if(editing.data?.recipeItems)data.recipeItems=editing.data.recipeItems;if(editing.data?.photoPath&&!data.photoPath)data.photoPath=editing.data.photoPath;if(editing.data?.photoName&&!data.photoName)data.photoName=editing.data.photoName;}
+if(currentType==="materials"&&(!data.unitCost||Number(data.unitCost)===0)&&Number(data.price)>0&&Number(data.packQty)>0)data.unitCost=Number(data.price)/Number(data.packQty);
+let payload={user_id:user.id,type:currentType,data,updated_at:new Date().toISOString()};
+let query=editing?db.from("studio_records").update(payload).eq("id",editing.id):db.from("studio_records").insert(payload);
+let {error}=await query;if(error){alert("儲存失敗："+error.message);return;}closeForm();await load();}
+window.deleteRecord=async id=>{if(!confirm("確定刪除這筆資料嗎？"))return;let {error}=await db.from("studio_records").delete().eq("id",id);if(error)alert(error.message);else load();};
+async function auth(action){let email=$("email").value.trim(),password=$("password").value;if(!email||!password){$("authMsg").textContent="請填寫電子郵件與密碼。";return;}$("authMsg").textContent="處理中…";
+let res=action==="in"?await db.auth.signInWithPassword({email,password}):await db.auth.signUp({email,password});
+if(res.error){$("authMsg").textContent=res.error.message;return;}
+if(action==="up"&&!res.data.session){$("authMsg").textContent="帳號已建立！請先到信箱收取驗證信，再回來登入。";return;}
+$("authMsg").textContent="";await checkSession();}
+async function checkSession(){let {data}=await db.auth.getSession();user=data.session?.user||null;$("loginPanel").classList.toggle("hidden",!!user);$("app").classList.toggle("hidden",!user);$("syncStatus").textContent=user?"☁ 已連線・雲端同步":"尚未登入";if(user)await load();}
+$("nav").addEventListener("click",e=>{let b=e.target.closest("[data-type]");if(!b)return;currentType=b.dataset.type;render();if(currentType==="time")loadTime();});
+$("addBtn").onclick=()=>openForm();$("closeModal").onclick=closeForm;$("cancel").onclick=closeForm;$("recordForm").onsubmit=saveRecord;$("search").oninput=render;
+$("signIn").onclick=()=>auth("in");$("signUp").onclick=()=>auth("up");
+$("logout").onclick=async()=>{await db.auth.signOut();user=null;checkSession();};
+$("exportBtn").onclick=()=>{let blob=new Blob([JSON.stringify(records,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="嗜花所資料備份.json";a.click();URL.revokeObjectURL(url);};
+$("configBtn").onclick=()=>{$("cfgUrl").value=SUPABASE_URL;$("cfgKey").value=SUPABASE_ANON_KEY;$("configModal").classList.remove("hidden");};
+$("closeConfig").onclick=$("cancelConfig").onclick=()=>$("configModal").classList.add("hidden");
+$("saveConfig").onclick=()=>{const u=$("cfgUrl").value.trim().replace(/\/$/,"");const k=$("cfgKey").value.trim();if(!u.startsWith("https://")||!k.startsWith("sb_publishable_")){alert("請確認 Project URL 與 sb_publishable_ 開頭的 Publishable key。");return;}localStorage.setItem("af_supabase_url",u);localStorage.setItem("af_supabase_key",k);location.reload();};
+$("addTimeBtn").onclick=()=>openTimeForm();$("timeKind").onchange=renderTime;
+if(!configured){$("setupNotice").classList.remove("hidden");$("loginPanel").classList.remove("hidden");$("authMsg").textContent="完成雲端設定後即可建立帳號與使用。";}
+else{db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);db.auth.onAuthStateChange(()=>checkSession());checkSession();}
+</script>
+</body></html>
